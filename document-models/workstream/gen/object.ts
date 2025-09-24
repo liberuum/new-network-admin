@@ -3,7 +3,7 @@ import {
   applyMixins,
   type SignalDispatch,
 } from "document-model";
-import { WorkstreamPHState } from "./ph-factories.js";
+import { type WorkstreamPHState } from "./ph-factories.js";
 import { type WorkstreamAction } from "./actions.js";
 import { reducer } from "./reducer.js";
 import { createDocument } from "./utils.js";

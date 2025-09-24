@@ -1,5 +1,5 @@
 import { BaseDocumentClass } from "document-model";
-import { WorkstreamPHState } from "../ph-factories.js";
+import { type WorkstreamPHState } from "../ph-factories.js";
 import {
   type EditInitialProposalInput,
   type AddAlternativeProposalInput,

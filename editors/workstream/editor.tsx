@@ -14,19 +14,31 @@ import {
   PHIDInput,
   Icon,
   ObjectSetTable,
-  ColumnDef,
-  ColumnAlignment,
+  type ColumnDef,
+  type ColumnAlignment,
 } from "@powerhousedao/document-engineering";
 import { toast, ToastContainer } from "@powerhousedao/design-system";
 import {
   type WorkstreamStatus,
   type WorkstreamStatusInput,
-  ProposalStatusInput,
+  type ProposalStatusInput,
+  type Proposal,
 } from "../../document-models/workstream/index.js";
 import { generateId } from "document-model";
-import { useMemo } from "react";
+import { useMemo, useCallback } from "react";
 
 export type IProps = EditorProps;
+
+// Type for alternative proposal table row
+interface AlternativeProposalRow {
+  id: string;
+  authorName: string;
+  authorId: string;
+  authorIcon: string;
+  sow: string;
+  paymentTerms: string;
+  status: ProposalStatusInput;
+}
 
 // Status options for the dropdown
 const statusOptions: Array<{ value: WorkstreamStatusInput; label: string }> = [
@@ -111,44 +123,66 @@ export default function Editor(props: IProps) {
     dispatch(action);
   };
 
-  const alternativeProposalsData = useMemo(() => {
-    return document.state.global.alternativeProposals.flatMap((p: any) => [
-      {
-        ...p,
-        authorName: p.author.name,
-        authorId: p.author.id,
-        authorIcon: p.author.icon,
-      },
-    ]);
+  // Transform alternative proposals data for the table
+  const alternativeProposalsData = useMemo<AlternativeProposalRow[]>(() => {
+    return document.state.global.alternativeProposals.map((proposal: Proposal) => ({
+      id: proposal.id,
+      authorName: proposal.author.name || "",
+      authorId: proposal.author.id,
+      authorIcon: proposal.author.icon || "",
+      sow: proposal.sow || "",
+      paymentTerms: proposal.paymentTerms || "",
+      status: (proposal.status || "DRAFT") as ProposalStatusInput,
+    }));
   }, [document.state.global.alternativeProposals]);
 
-  const alternativeProposalsColumns = useMemo<Array<ColumnDef<any>>>(
+  // Define columns for alternative proposals table
+  const alternativeProposalsColumns = useMemo<Array<ColumnDef<AlternativeProposalRow>>>(
     () => [
       {
         field: "authorName",
-        title: "Author",
+        title: "Author Name",
         editable: true,
-        onSave: (newValue: any, context: any) => {
-          if (newValue !== context.row.title) {
-            // dispatch(
-            //   actions.editDeliverable({
-            //     id: context.row.id,
-            //     title: newValue as string,
-            //   })
-            // );
+        align: "left" as ColumnAlignment,
+        onSave: (newValue, context) => {
+          const value = newValue as string;
+          if (value !== context.row.authorName) {
+            dispatch(
+              actions.editAlternativeProposal({
+                id: context.row.id,
+                proposalAuthor: {
+                  id: context.row.authorId,
+                  name: value,
+                  icon: context.row.authorIcon || undefined,
+                },
+              })
+            );
             return true;
           }
           return false;
         },
-        renderCell: (value: any, context: any) => {
-          if (value === "") {
-            return (
-              <div className="font-light italic text-left text-gray-500">
-                + Double-click to add new author
-              </div>
+      },
+      {
+        field: "authorId",
+        title: "Author ID",
+        editable: true,
+        align: "center" as ColumnAlignment,
+        onSave: (newValue, context) => {
+          const value = newValue as string;
+          if (value !== context.row.authorId) {
+            dispatch(
+              actions.editAlternativeProposal({
+                id: context.row.id,
+                proposalAuthor: {
+                  id: value,
+                  name: context.row.authorName || undefined,
+                  icon: context.row.authorIcon || undefined,
+                },
+              })
             );
+            return true;
           }
-          return <div className="text-left">{value}</div>;
+          return false;
         },
       },
       {
@@ -156,12 +190,13 @@ export default function Editor(props: IProps) {
         title: "SOW",
         editable: true,
         align: "center" as ColumnAlignment,
-        onSave: (newValue: any, context: any) => {
-          if (newValue !== context.row.title) {
+        onSave: (newValue, context) => {
+          const value = newValue as string;
+          if (value !== context.row.sow) {
             dispatch(
               actions.editAlternativeProposal({
-                id: context.row.id as string,
-                sowId: newValue as string,
+                id: context.row.id,
+                sowId: value,
               })
             );
             return true;
@@ -174,12 +209,13 @@ export default function Editor(props: IProps) {
         title: "Payment Terms",
         editable: true,
         align: "center" as ColumnAlignment,
-        onSave: (newValue: any, context: any) => {
-          if (newValue !== context.row.title) {
+        onSave: (newValue, context) => {
+          const value = newValue as string;
+          if (value !== context.row.paymentTerms) {
             dispatch(
               actions.editAlternativeProposal({
-                id: context.row.id as string,
-                paymentTermsId: newValue as string,
+                id: context.row.id,
+                paymentTermsId: value,
               })
             );
             return true;
@@ -192,9 +228,9 @@ export default function Editor(props: IProps) {
         title: "Status",
         editable: false,
         align: "center" as ColumnAlignment,
-        width: 100,
-        renderCell: (value: any, context: any) => {
-          if (!value) return null;
+        width: 150,
+        renderCell: (value, context) => {
+          const status = value as ProposalStatusInput;
           return (
             <Select
               options={[
@@ -203,13 +239,13 @@ export default function Editor(props: IProps) {
                 { value: "ACCEPTED", label: "Accepted" },
                 { value: "REJECTED", label: "Rejected" },
               ]}
-              value={value || "DRAFT"}
-              onChange={(value) => {
-                if (value !== value) {
+              value={status || "DRAFT"}
+              onChange={(newStatus) => {
+                if (newStatus !== context.row.status) {
                   dispatch(
                     actions.editAlternativeProposal({
-                      id: context.row.id as string,
-                      status: value as ProposalStatusInput,
+                      id: context.row.id,
+                      status: newStatus as ProposalStatusInput,
                     })
                   );
                 }
@@ -219,8 +255,42 @@ export default function Editor(props: IProps) {
         },
       },
     ],
-    []
+    [dispatch]
   );
+
+  // Handler for adding new alternative proposals
+  const handleAddAlternativeProposal = useCallback((data: Record<string, unknown>) => {
+    const proposalId = generateId();
+    const authorId = generateId();
+
+    const authorName = (data.authorName as string) || "New Author";
+    const sow = data.sow as string | undefined;
+    const paymentTerms = data.paymentTerms as string | undefined;
+
+    dispatch(
+      actions.addAlternativeProposal({
+        id: proposalId,
+        proposalAuthor: {
+          id: authorId,
+          name: authorName,
+        },
+        sowId: sow || undefined,
+        paymentTermsId: paymentTerms || undefined,
+        status: "DRAFT",
+      })
+    );
+  }, [dispatch]);
+
+  // Handler for deleting alternative proposals
+  const handleDeleteAlternativeProposals = useCallback((rows: AlternativeProposalRow[]) => {
+    rows.forEach((row) => {
+      dispatch(
+        actions.removeAlternativeProposal({
+          id: row.id,
+        })
+      );
+    });
+  }, [dispatch]);
 
   return (
     <div className="w-full bg-gray-50">
@@ -287,7 +357,7 @@ export default function Editor(props: IProps) {
         </div>
 
         {/* Client Section */}
-        <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-gray-300 rounded-lg p-6 mb-6 shadow-sm">
           <h2 className="text-lg font-medium text-gray-900 mb-4">Client</h2>
 
           <div className="space-y-4">
@@ -385,6 +455,19 @@ export default function Editor(props: IProps) {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Alternative Proposals Section */}
+        <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Alternative Proposals</h2>
+
+          <ObjectSetTable
+            columns={alternativeProposalsColumns}
+            data={alternativeProposalsData}
+            allowRowSelection={true}
+            onAdd={handleAddAlternativeProposal}
+            onDelete={handleDeleteAlternativeProposals}
+          />
         </div>
 
         {/* {document.state.global.rfp ? (

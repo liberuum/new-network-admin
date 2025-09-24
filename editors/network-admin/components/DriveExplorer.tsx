@@ -30,7 +30,7 @@ import { CreateDocument } from "./CreateDocument.js";
 import { EditorContainer } from "./EditorContainer.js";
 import {
   Sidebar,
-  SidebarNode,
+  type SidebarNode,
   SidebarProvider,
 } from "@powerhousedao/document-engineering";
 import { PHDocument } from "document-model";

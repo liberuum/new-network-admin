@@ -6,7 +6,7 @@ import {
   isDocumentAction,
   createReducer,
 } from "document-model";
-import { WorkstreamPHState } from "./ph-factories.js";
+import { type WorkstreamPHState } from "./ph-factories.js";
 import { z } from "./types.js";
 
 import { reducer as WorkstreamReducer } from "../src/reducers/workstream.js";

@@ -12,7 +12,7 @@ import {
   generateId,
 } from "document-model";
 import { type WorkstreamState, type WorkstreamLocalState } from "./types.js";
-import { WorkstreamPHState } from "./ph-factories.js";
+import { type WorkstreamPHState } from "./ph-factories.js";
 import { reducer } from "./reducer.js";
 
 export const initialGlobalState: WorkstreamState = {

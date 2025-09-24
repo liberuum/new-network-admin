@@ -358,6 +358,8 @@ throw new MissingIdError("message");
 
 ### Core UI Libraries
 
+**MANDATORY**: Use the https://storybook.powerhouse.academy/ for document editors, importig controls from @powerhouse/document-engineering.
+
 **MANDATORY**: Use the following Powerhouse UI libraries for all editor components:
 
 - **Primary Components**: `@powerhousedao/document-engineering` for core UI elements
