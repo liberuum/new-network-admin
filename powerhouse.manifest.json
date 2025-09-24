@@ -1,0 +1,33 @@
+{
+    "name": "network-admin",
+    "description": "A team admin dashboard",
+    "category": "Governance",
+    "publisher": {
+        "name": "Powerhouse",
+        "url": "https://powerhouse.inc/"
+    },
+    "documentModels": [
+        {
+            "id": "powerhouse/workstream",
+            "name": "Workstream"
+        }
+    ],
+    "editors": [
+        {
+            "id": "workstream",
+            "name": "workstream",
+            "documentTypes": [
+                "powerhouse/workstream"
+            ]
+        }
+    ],
+    "apps": [
+        {
+            "id": "network-admin",
+            "name": "network-admin",
+            "driveEditor": "network-admin"
+        }
+    ],
+    "subgraphs": [],
+    "importScripts": []
+}
